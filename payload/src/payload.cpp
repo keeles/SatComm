@@ -18,20 +18,6 @@ static int32_t get_i32(const uint8_t *input) {
   return static_cast<int32_t>(u);
 }
 
-uint8_t crc8(const uint8_t *data, size_t len) {
-  uint8_t crc = 0;
-  for (size_t i = 0; i < len; i++) {
-    crc ^= data[i]; // mix the next byte (XOR existing remainder with new byte)
-    for (int b = 0; b < 8; b++) {
-      // if leading bit is 1, XOR with crc8 polynomial and continue shifting
-      crc = (crc & 0x80) ? static_cast<uint8_t>((crc << 1) ^ 0x07)
-                         : static_cast<uint8_t>(crc << 1);
-    }
-  }
-
-  return crc;
-}
-
 std::array<uint8_t, PAYLOAD_SIZE> encode(const Payload &p) {
   std::array<uint8_t, PAYLOAD_SIZE> b{};
   b[0] = p.version;
@@ -43,13 +29,11 @@ std::array<uint8_t, PAYLOAD_SIZE> encode(const Payload &p) {
   put_i32(&b[6], p.lat_e7);
   put_i32(&b[10], p.lon_e7);
   b[14] = p.battery_pct;
-  b[15] = crc8(b.data(), PAYLOAD_SIZE - 1);
   return b;
 }
 
 std::optional<Payload> decode(const uint8_t *data, size_t len) {
-  if ((len != PAYLOAD_SIZE) || (crc8(data, PAYLOAD_SIZE - 1) != data[15]) ||
-      (data[0] != PROTOCOL_VERSION))
+  if ((len != PAYLOAD_SIZE) || (data[0] != PROTOCOL_VERSION))
     return std::nullopt;
 
   Payload p;

@@ -8,7 +8,7 @@
 namespace sat {
 
 constexpr uint8_t PROTOCOL_VERSION = 1;
-constexpr size_t PAYLOAD_SIZE = 16;
+constexpr size_t PAYLOAD_SIZE = 15;
 
 struct Payload {
   uint8_t version = PROTOCOL_VERSION;
@@ -22,7 +22,6 @@ struct Payload {
   uint8_t battery_pct = 0;
 };
 
-uint8_t crc8(const uint8_t *data, size_t len);
 std::array<uint8_t, PAYLOAD_SIZE> encode(const Payload &p);
 std::optional<Payload> decode(const uint8_t *data, size_t len);
 std::string to_hex(const uint8_t *data, size_t len);
