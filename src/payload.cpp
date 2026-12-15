@@ -50,14 +50,4 @@ std::optional<Payload> decode(const uint8_t *data, size_t len) {
   return p;
 }
 
-std::string to_hex(const uint8_t *data, size_t len) {
-  static const char *digits = "0123456789abcdef";
-  std::string s;
-  s.reserve(len * 2);
-  for (size_t i = 0; i < len; i++) {
-    s += digits[data[i] >> 4];
-    s += digits[data[i] & 0x0f];
-  }
-  return s;
-}
 } // namespace sat

@@ -3,7 +3,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
-#include <string>
 
 namespace sat {
 
@@ -24,6 +23,5 @@ struct Payload {
 
 std::array<uint8_t, PAYLOAD_SIZE> encode(const Payload &p);
 std::optional<Payload> decode(const uint8_t *data, size_t len);
-std::string to_hex(const uint8_t *data, size_t len);
 
 } // namespace sat

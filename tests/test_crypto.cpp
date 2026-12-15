@@ -1,5 +1,5 @@
-#include "../../hex/src/hex.hpp"
 #include "../src/crypto.hpp"
+#include "../src/hex.hpp"
 #include <array>
 #include <cassert>
 #include <cstdio>
@@ -83,8 +83,8 @@ int main() {
   // Hex pipeline: to_hex(seal(...)) -> from_hex -> open
   auto hex = to_hex(sealed.data(), sealed.size());
   auto decoded = from_hex(hex);
-  assert(decoded.size() == SEALED_SIZE);
-  auto opened_hex = open(key, 0x42, decoded.data(), decoded.size());
+  assert(decoded->size() == SEALED_SIZE);
+  auto opened_hex = open(key, 0x42, decoded->data(), decoded->size());
   assert(opened_hex && opened_hex->counter == 123456 &&
          opened_hex->body == body);
 

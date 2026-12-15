@@ -1,5 +1,5 @@
 #include "crypto.hpp"
-#include "monocypher.h"
+#include "../lib/monocypher.h"
 #include <array>
 
 namespace sat {

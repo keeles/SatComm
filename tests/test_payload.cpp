@@ -1,3 +1,4 @@
+#include "../src/hex.hpp"
 #include "../src/payload.hpp"
 #include <cassert>
 #include <cstdio>
