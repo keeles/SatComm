@@ -4,8 +4,8 @@ CXXFLAGS := -std=c++17 -Wall -Wextra -Wpedantic -g -fsanitize=address,undefined 
 CFLAGS   := -Wall -Wextra -g -fsanitize=address,undefined
 BUILD    := build
 
-LIB_SRC  := src/hex.cpp src/payload.cpp src/crypto.cpp
-TESTS    := hex payload crypto e2e
+LIB_SRC  := src/hex.cpp src/payload.cpp src/crypto.cpp src/server.cpp
+TESTS    := hex payload crypto server e2e
 
 test: $(TESTS:%=run_%)
 

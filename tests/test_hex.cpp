@@ -1,6 +1,7 @@
 #include "../src/hex.hpp"
 #include <cassert>
 #include <cctype>
+#include <cstdio>
 #include <random>
 #include <string>
 #include <vector>
@@ -15,6 +16,10 @@ static std::vector<uint8_t> random_bytes(std::mt19937 &rng, size_t len) {
 }
 
 int main() {
+  // to_hex emits lowercase hex.
+  const std::vector<uint8_t> known{0x00, 0x0f, 0xa5, 0xff};
+  assert(to_hex(known.data(), known.size()) == "000fa5ff");
+
   auto r = from_hex("00ff");
 
   assert(r);

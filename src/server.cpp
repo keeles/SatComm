@@ -6,8 +6,23 @@
 
 namespace sat {
 
+bool accept_seq(ContactSeq &state, uint8_t seq) {
+  if (!state.seen) {
+    state.last = seq;
+    state.seen = true;
+    return true;
+  }
+
+  uint8_t delta = static_cast<uint8_t>(seq - state.last);
+  if (delta == 0 || delta >= 128)
+    return false;
+
+  state.last = seq;
+  return true;
+}
+
 Handled handle_message(std::string_view hex, const Key &key, uint8_t device_id,
-                       uint32_t &last_seen, uint32_t config_version) {
+                       ServerState &state) {
   auto decoded = from_hex(hex);
   if (!decoded) {
     return Handled{Reject::BadHex};
@@ -19,8 +34,8 @@ Handled handle_message(std::string_view hex, const Key &key, uint8_t device_id,
   }
 
   uint32_t message_counter = opened->counter;
-  uint32_t candidate = last_seen;
-  if (!accept_counter(candidate, message_counter)) {
+  uint32_t candidate_counter = state.last_counter;
+  if (!accept_counter(candidate_counter, message_counter)) {
     return Handled{Reject::Replay, {}, message_counter};
   }
 
@@ -29,10 +44,14 @@ Handled handle_message(std::string_view hex, const Key &key, uint8_t device_id,
     return Handled{Reject::BadPayload};
   }
 
-  bool version_match = payload->config_version == config_version;
+  ContactSeq candidate_seq = state.contacts[payload->contact_id];
+  if (!accept_seq(candidate_seq, payload->seq)) {
+    return Handled{Reject::OutOfOrder, {}, message_counter};
+  }
 
-  last_seen = candidate;
-  return Handled{Reject::None, *payload, message_counter, version_match};
+  state.last_counter = candidate_counter;
+  state.contacts[payload->contact_id] = candidate_seq;
+  return Handled{Reject::None, *payload, message_counter};
 }
 
 } // namespace sat

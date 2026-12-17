@@ -25,17 +25,17 @@ static std::array<uint8_t, 24> make_nonce(uint8_t device_id, uint32_t counter) {
 
 std::array<uint8_t, SEALED_SIZE>
 seal(const Key &key, uint8_t device_id, uint32_t counter,
-     const std::array<uint8_t, BODY_SIZE> &body) {
+     const std::array<uint8_t, PAYLOAD_SIZE> &body) {
   std::array<uint8_t, SEALED_SIZE> out{};
   out[0] = SEAL_VERSION;
   put_u32(&out[1], counter);
   auto nonce = make_nonce(device_id, counter);
 
-  crypto_aead_lock(&out[HDR],             // ciphertext goes here
-                   &out[HDR + BODY_SIZE], // 16-byte tag goes here
+  crypto_aead_lock(&out[HDR],                // ciphertext goes here
+                   &out[HDR + PAYLOAD_SIZE], // 16-byte tag goes here
                    key.data(), nonce.data(), out.data(),
                    HDR, // additional data = the header itself
-                   body.data(), BODY_SIZE);
+                   body.data(), PAYLOAD_SIZE);
 
   return out;
 }
@@ -50,14 +50,15 @@ std::optional<Opened> open(const Key &key, uint8_t device_id,
   auto nonce = make_nonce(device_id, res.counter);
 
   if (crypto_aead_unlock(res.body.data(),
-                         &data[HDR + BODY_SIZE], // tag
+                         &data[HDR + PAYLOAD_SIZE], // tag
                          key.data(), nonce.data(), data, HDR, &data[HDR],
-                         BODY_SIZE) != 0)
+                         PAYLOAD_SIZE) != 0)
     return std::nullopt;
 
   return res;
 }
 
+// NOTE: Counter must start at 1 when device initialized
 bool accept_counter(uint32_t &last_seen, uint32_t counter) {
   if (counter <= last_seen)
     return false;

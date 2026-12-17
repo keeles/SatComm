@@ -10,8 +10,8 @@ int main() {
   Key key{};
   for (size_t i = 0; i < key.size(); i++)
     key[i] = static_cast<uint8_t>(i);
-  std::array<uint8_t, BODY_SIZE> body{};
-  for (size_t i = 0; i < BODY_SIZE; i++)
+  std::array<uint8_t, PAYLOAD_SIZE> body{};
+  for (size_t i = 0; i < PAYLOAD_SIZE; i++)
     body[i] = static_cast<uint8_t>(i + 1);
 
   // Round trip: open(seal(x)) == x
@@ -19,9 +19,9 @@ int main() {
   auto opened = open(key, 0x42, sealed.data(), sealed.size());
   assert(opened && opened->counter == 123456 && opened->body == body);
 
-  // Output size is exactly 36 bytes
-  static_assert(SEALED_SIZE == 36, "sealed output must be 36 bytes");
-  assert(sealed.size() == 36);
+  // Output size is exactly 34 bytes
+  static_assert(SEALED_SIZE == 34, "sealed output must be 34 bytes");
+  assert(sealed.size() == 34);
 
   // Flipping a bit in version, counter, ciphertext, or tag is rejected
   auto bad = sealed;
@@ -37,15 +37,15 @@ int main() {
   assert(!open(key, 0x42, bad.data(), bad.size()));
 
   bad = sealed;
-  bad[HDR + BODY_SIZE] ^= 0x01; // tag
+  bad[HDR + PAYLOAD_SIZE] ^= 0x01; // tag
   assert(!open(key, 0x42, bad.data(), bad.size()));
 
-  // Truncated (35) and extended (37) inputs are rejected
-  assert(!open(key, 0x42, sealed.data(), 35));
+  // Truncated (33) and extended (35) inputs are rejected
+  assert(!open(key, 0x42, sealed.data(), 33));
   std::array<uint8_t, SEALED_SIZE + 1> extended{};
   for (size_t i = 0; i < SEALED_SIZE; i++)
     extended[i] = sealed[i];
-  assert(!open(key, 0x42, extended.data(), 37));
+  assert(!open(key, 0x42, extended.data(), 35));
 
   // Wrong key is rejected
   Key wrong_key = key;
@@ -59,8 +59,8 @@ int main() {
   auto sealed1 = seal(key, 0x42, 1, body);
   auto sealed2 = seal(key, 0x42, 2, body);
   assert(sealed1 != sealed2);
-  std::array<uint8_t, BODY_SIZE> ct1{}, ct2{};
-  for (size_t i = 0; i < BODY_SIZE; i++) {
+  std::array<uint8_t, PAYLOAD_SIZE> ct1{}, ct2{};
+  for (size_t i = 0; i < PAYLOAD_SIZE; i++) {
     ct1[i] = sealed1[HDR + i];
     ct2[i] = sealed2[HDR + i];
   }
@@ -68,8 +68,7 @@ int main() {
 
   // Known answer: fixed key, device ID, counter, and body -> fixed hex
   const std::string known =
-      "010001e240d34e4bc7b3fac845ed93e42f3ffc44e74ec9423e1218e08833539803"
-      "d43e18";
+      "010001e240d34e4bc7b3fac845ed93e42f3f6682cb6b15b27bd771959769407f72bc";
   assert(to_hex(sealed.data(), sealed.size()) == known);
 
   // Replay guard: accepts 5, rejects 5 again, rejects 4, accepts 6
